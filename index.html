@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Aetas Imperii: 1836 — Victorian Grand Strategy</title>
   <style>
 /* Aetas Imperii: 1836 — Victorian Grand Strategy Theme */
@@ -28,9 +28,11 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body {
   width: 100%; height: 100%; overflow: hidden;
+  overscroll-behavior: none;
   background: var(--bg-dark); color: var(--ink);
   font-family: var(--font-sans); font-size: 13px;
-  user-select: none;
+  user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .hidden { display: none !important; }
@@ -86,8 +88,8 @@ html, body {
 
 /* ======================== START SCREEN ======================== */
 #start-screen { background: #100e0b; }
-#start-map-wrap { position: absolute; inset: 0; }
-#start-map-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+#start-map-wrap { position: absolute; inset: 0; touch-action: none; }
+#start-map-canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
 #start-map-canvas:active { cursor: grabbing; }
 
 .start-banner {
@@ -294,8 +296,8 @@ input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
 .icon-opt.active { border-color: var(--gold); background: rgba(202, 160, 74, 0.25); }
 
 /* ======================== MAP VIEWPORT ======================== */
-#map-viewport { flex: 1; position: relative; overflow: hidden; background: #adc3cd; }
-#game-map-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+#map-viewport { flex: 1; position: relative; overflow: hidden; background: #adc3cd; touch-action: none; }
+#game-map-canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
 #game-map-canvas:active { cursor: grabbing; }
 
 .map-controls-bar {
@@ -377,6 +379,119 @@ input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
 .chron-item.era { border-left-color: var(--gold); background: rgba(202, 160, 74, 0.1); }
 .chron-date { font-size: 10.5px; color: var(--gold-dim); font-weight: 700; margin-bottom: 2px; }
 
+/* ======================== MOBILE & TOUCH SUPPORT ======================== */
+.mobile-start-tabs { display: none; }
+
+@media (hover: none) and (pointer: coarse) {
+  .map-tooltip { display: none !important; }
+}
+
+@media (max-width: 820px) {
+  /* Start screen mobile layout */
+  .start-banner {
+    top: max(6px, env(safe-area-inset-top));
+    padding: 6px 14px; gap: 8px; max-width: calc(100vw - 16px);
+  }
+  .start-banner .crest-ornament { font-size: 20px; }
+  .start-banner h1 { font-size: 16px; letter-spacing: 2px; }
+  .start-banner .subtitle { font-size: 9px; letter-spacing: 0.8px; }
+
+  .start-panel {
+    top: calc(64px + env(safe-area-inset-top));
+    bottom: calc(58px + env(safe-area-inset-bottom));
+    left: 8px; right: 8px; width: auto;
+    padding: 10px; gap: 8px;
+  }
+  .start-left, .start-right { display: none; }
+  #start-screen[data-mview="nations"] .start-left { display: flex; }
+  #start-screen[data-mview="start"] .start-right { display: flex; }
+
+  .mobile-start-tabs {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: calc(52px + env(safe-area-inset-bottom));
+    padding: 4px 8px env(safe-area-inset-bottom);
+    background: rgba(20, 16, 11, 0.96);
+    border-top: 1.5px solid var(--border-gold);
+    display: flex; align-items: center; gap: 6px; z-index: 12;
+  }
+  .mstart-btn {
+    flex: 1; height: 40px; border-radius: 5px;
+    background: #231c14; border: 1px solid var(--border);
+    color: var(--ink-muted); font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .mstart-btn.active {
+    background: rgba(202, 160, 74, 0.22);
+    border-color: var(--gold); color: var(--gold);
+  }
+
+  /* Game screen mobile HUD */
+  #top-hud {
+    height: auto; flex-wrap: wrap;
+    padding: calc(4px + env(safe-area-inset-top)) 6px 4px;
+    gap: 4px;
+  }
+  .hud-left { order: 1; flex: 1; min-width: 0; }
+  .hud-right { order: 2; gap: 4px; flex-shrink: 0; }
+  .hud-resources {
+    order: 3; flex-basis: 100%; justify-content: flex-start;
+    gap: 5px; padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .hud-resources::-webkit-scrollbar { display: none; }
+  .res-pill { padding: 3px 6px; font-size: 11.5px; }
+  .res-pill .r-val { font-size: 11.5px; }
+  .date-box { margin-right: 2px; }
+  .date-main { font-size: 12px; }
+  .date-sub { font-size: 9.5px; }
+  #btn-end-turn { padding: 5px 8px; font-size: 11.5px; }
+  .hud-lang { max-width: 74px; padding: 3px 4px; font-size: 11px; }
+
+  /* Game body: bottom nav rail + overlay drawer */
+  #game-body { flex-direction: column-reverse; }
+  #nav-rail {
+    width: 100%; height: calc(52px + env(safe-area-inset-bottom));
+    padding: 3px 4px env(safe-area-inset-bottom);
+    flex-direction: row; justify-content: space-around;
+    border-right: none; border-top: 1.5px solid var(--border-gold);
+    overflow-x: auto; scrollbar-width: none; gap: 2px;
+  }
+  #nav-rail::-webkit-scrollbar { display: none; }
+  .nav-btn { flex: 1; min-width: 44px; height: 44px; }
+  .nav-btn span { font-size: 16px; }
+  .nav-btn small { font-size: 9px; }
+
+  #side-drawer {
+    position: absolute; top: 0; left: 0; right: 0;
+    bottom: calc(52px + env(safe-area-inset-bottom));
+    width: 100%; max-width: 460px;
+    z-index: 15; box-shadow: 0 10px 30px rgba(0,0,0,0.75);
+  }
+  #side-drawer.collapsed { display: none; width: 0; }
+  .drawer-content { -webkit-overflow-scrolling: touch; }
+
+  /* Touch-friendly buttons & controls */
+  .btn, .btn-xs, .btn-sm { min-height: 32px; }
+  .nation-row { padding: 8px 10px; }
+  .mode-btn { padding: 5px 7px; font-size: 11px; white-space: nowrap; }
+
+  .map-controls-bar {
+    bottom: 8px; max-width: calc(100% - 12px);
+    padding: 4px 6px; gap: 4px; flex-wrap: nowrap;
+    overflow-x: auto; justify-content: flex-start;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .map-controls-bar::-webkit-scrollbar { display: none; }
+  .zoom-controls { padding-left: 6px; flex-shrink: 0; }
+
+  .unit-banner {
+    top: 6px; left: 6px; right: 6px; transform: none;
+    flex-wrap: wrap; gap: 6px; padding: 7px 10px; font-size: 12px;
+  }
+  .toast-stack { top: auto; bottom: calc(64px + env(safe-area-inset-bottom)); right: 8px; left: 8px; align-items: center; }
+  .toast { max-width: 100%; }
+  .modal-box { width: 95%; max-height: 88vh; padding: 14px; }
+}
+
 </style>
 </head>
 <body>
@@ -452,6 +567,13 @@ input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
         <button id="btn-open-load-start" class="btn btn-secondary" data-i18n="load_saved">Load Saved Game</button>
       </div>
     </aside>
+
+    <!-- Mobile Start Screen Bottom Switcher -->
+    <nav id="mobile-start-tabs" class="mobile-start-tabs">
+      <button class="mstart-btn" data-mview="map" data-i18n="mobile_tab_map">🗺️ Map</button>
+      <button class="mstart-btn" data-mview="nations" data-i18n="mobile_tab_nations">🏳️ Nations</button>
+      <button class="mstart-btn active" data-mview="start" data-i18n="mobile_tab_start">⚙️ Start</button>
+    </nav>
   </div>
 
   <!-- ======================== GAME SCREEN ======================== -->
@@ -460,7 +582,7 @@ input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
     <header id="top-hud">
       <div class="hud-left">
         <div id="nation-switcher" class="nation-switcher"></div>
-        <button id="btn-manage-nations" class="btn btn-icon" title="Add / Switch Controlled Nations">⚙️</button>
+        <button id="btn-manage-nations" class="btn btn-icon" data-i18n-title="title_manage_nations_tip" title="Add / Switch Controlled Nations">⚙️</button>
       </div>
 
       <div id="hud-resources" class="hud-resources"></div>
@@ -471,9 +593,9 @@ input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
           <div id="hud-turn-sub" class="date-sub">Turn 1</div>
         </div>
         <button id="btn-end-turn" class="btn btn-gold">End Turn ▶</button>
-        <select id="hud-lang-select" class="lang-select hud-lang" title="Change Language"></select>
-        <button id="btn-save-load" class="btn btn-secondary btn-sm" title="Save / Load Campaign">💾</button>
-        <button id="btn-back-menu" class="btn btn-secondary btn-sm" title="Return to Title Screen">🏠</button>
+        <select id="hud-lang-select" class="lang-select hud-lang" data-i18n-title="title_lang_tip" title="Change Language"></select>
+        <button id="btn-save-load" class="btn btn-secondary btn-sm" data-i18n-title="title_save_load_tip" title="Save / Load Campaign">💾</button>
+        <button id="btn-back-menu" class="btn btn-secondary btn-sm" data-i18n-title="title_back_menu_tip" title="Return to Title Screen">🏠</button>
       </div>
     </header>
 
@@ -2113,6 +2235,36 @@ window.DYNAMIC_EVENTS = [
       click_attack: "⚔️ Click to ATTACK / INVADE",
       click_naval: "⛵ Click to SAIL / EMBARK",
       click_march: "➡ Click to MARCH HERE",
+      click_prov_hint: "Tap or click any province on the world map to inspect it, found cities, build factories, or recruit troops.",
+      rail_short: "Rail Lv.{n}", fort_short: "Fort Lv.{n}",
+      need_rail_tech: "Need Railway tech",
+      need_pop_gold: "Need {pop}k pop & {cost}g",
+      cities_count_short: "{n} cities",
+      reg_short: "{n} reg", mp_short: "{n}k MP",
+      cd_turns: "CD: {n}t", pts_short: "{n} pts",
+      rel_short: "Rel: {v}",
+      badge_at_war: "AT WAR", badge_allied: "Allied", badge_trade_pact: "Trade Pact",
+      badge_nap: "NAP", badge_access: "Access", badge_truce: "Truce",
+      badge_war_short: "WAR", badge_ally_short: "ALLY",
+      domain_land: "LAND", domain_sea: "SEA", locked_tag: "[Locked]",
+      turns_upkeep: "{t}t, upkeep {u}g",
+      placing_city_banner: "📍 Placing <strong>{city}</strong> — tap or click inside <strong>{prov}</strong> on the map",
+      click_inside_prov: "Tap inside {prov} to place the new city!",
+      canvas_click_found: "Tap to Found City Here",
+      canvas_move_inside: "Move inside {prov}",
+      toast_min_one_nation: "You must control at least 1 nation.",
+      toast_select_one_country: "Select at least one country to control!",
+      toast_saved_campaign: "Saved campaign: {name}",
+      toast_loaded_campaign: "Loaded campaign ({date}).",
+      toast_campaign_begun: "Campaign begun as {names}!",
+      toast_now_commanding: "Now commanding {name}!",
+      toast_turn_resolved: "{date} — Turn resolved!",
+      toast_researching: "Researching {name}.",
+      mobile_tab_map: "🗺️ Map", mobile_tab_nations: "🏳️ Nations", mobile_tab_start: "⚙️ Start",
+      title_manage_nations_tip: "Add / Switch Controlled Nations",
+      title_save_load_tip: "Save / Load Campaign",
+      title_back_menu_tip: "Return to Title Screen",
+      title_lang_tip: "Change Language",
     },
 
     "zh-CN": {
@@ -2289,6 +2441,36 @@ window.DYNAMIC_EVENTS = [
       click_attack: "⚔️ 点击进攻 / 登陆",
       click_naval: "⛵ 点击出航 / 渡海",
       click_march: "➡ 点击行军至此",
+      click_prov_hint: "点击世界地图上的任意省份，即可查看详情、建立城市、修建工厂或招募军队。",
+      rail_short: "铁路 Lv.{n}", fort_short: "要塞 Lv.{n}",
+      need_rail_tech: "需要铁路科技",
+      need_pop_gold: "需要 {pop}k 人口与 {cost}金",
+      cities_count_short: "{n} 座城市",
+      reg_short: "{n} 旅", mp_short: "{n}k 人力",
+      cd_turns: "冷却: {n}回合", pts_short: "{n} 点",
+      rel_short: "关系: {v}",
+      badge_at_war: "交战中", badge_allied: "同盟", badge_trade_pact: "贸易协定",
+      badge_nap: "互不侵犯", badge_access: "军事通行", badge_truce: "停战中",
+      badge_war_short: "交战", badge_ally_short: "盟友",
+      domain_land: "陆军", domain_sea: "海军", locked_tag: "[未解锁]",
+      turns_upkeep: "{t}回合，维护 {u}金",
+      placing_city_banner: "📍 正在选址 <strong>{city}</strong> — 请点击地图上 <strong>{prov}</strong> 省内的任意位置",
+      click_inside_prov: "请点击 {prov} 省内以放置新城市！",
+      canvas_click_found: "点击此处建立城市",
+      canvas_move_inside: "请移至 {prov} 省内",
+      toast_min_one_nation: "至少需要控制 1 个国家。",
+      toast_select_one_country: "请至少选择一个要控制的国家！",
+      toast_saved_campaign: "已保存战役：{name}",
+      toast_loaded_campaign: "已读取战役（{date}）。",
+      toast_campaign_begun: "战役开始：{names}！",
+      toast_now_commanding: "现在指挥：{name}！",
+      toast_turn_resolved: "{date} — 回合结算完成！",
+      toast_researching: "开始研发：{name}。",
+      mobile_tab_map: "🗺️ 地图", mobile_tab_nations: "🏳️ 国家", mobile_tab_start: "⚙️ 开局",
+      title_manage_nations_tip: "增减 / 切换控制国家",
+      title_save_load_tip: "保存 / 读取战役",
+      title_back_menu_tip: "返回标题界面",
+      title_lang_tip: "切换语言",
     },
 
     "zh-TW": {
@@ -2373,6 +2555,36 @@ window.DYNAMIC_EVENTS = [
       save_load_title: "💾 儲存與讀取戰役", save_current: "儲存目前進度", no_saves: "暫無存檔。", load_btn: "讀取",
       cancel_esc: "取消 (Esc)", unit_banner_hint: "點擊任意綠色/紅色/藍色高亮省份進行移動或進攻",
       click_attack: "⚔️ 點擊進攻 / 登陸", click_naval: "⛵ 點擊出航 / 渡海", click_march: "➡ 點擊行軍至此",
+      click_prov_hint: "點擊世界地圖上的任意省份，即可查看詳情、建立城市、修建工廠或招募軍隊。",
+      rail_short: "鐵路 Lv.{n}", fort_short: "要塞 Lv.{n}",
+      need_rail_tech: "需要鐵路科技",
+      need_pop_gold: "需要 {pop}k 人口與 {cost}金",
+      cities_count_short: "{n} 座城市",
+      reg_short: "{n} 旅", mp_short: "{n}k 人力",
+      cd_turns: "冷卻: {n}回合", pts_short: "{n} 點",
+      rel_short: "關係: {v}",
+      badge_at_war: "交戰中", badge_allied: "同盟", badge_trade_pact: "貿易協定",
+      badge_nap: "互不侵犯", badge_access: "軍事通行", badge_truce: "停戰中",
+      badge_war_short: "交戰", badge_ally_short: "盟友",
+      domain_land: "陸軍", domain_sea: "海軍", locked_tag: "[未解鎖]",
+      turns_upkeep: "{t}回合，維護 {u}金",
+      placing_city_banner: "📍 正在選址 <strong>{city}</strong> — 請點擊地圖上 <strong>{prov}</strong> 省內的任意位置",
+      click_inside_prov: "請點擊 {prov} 省內以放置新城市！",
+      canvas_click_found: "點擊此處建立城市",
+      canvas_move_inside: "請移至 {prov} 省內",
+      toast_min_one_nation: "至少需要控制 1 個國家。",
+      toast_select_one_country: "請至少選擇一個要控制的國家！",
+      toast_saved_campaign: "已儲存戰役：{name}",
+      toast_loaded_campaign: "已讀取戰役（{date}）。",
+      toast_campaign_begun: "戰役開始：{names}！",
+      toast_now_commanding: "現在指揮：{name}！",
+      toast_turn_resolved: "{date} — 回合結算完成！",
+      toast_researching: "開始研發：{name}。",
+      mobile_tab_map: "🗺️ 地圖", mobile_tab_nations: "🏳️ 國家", mobile_tab_start: "⚙️ 開局",
+      title_manage_nations_tip: "增減 / 切換控制國家",
+      title_save_load_tip: "儲存 / 讀取戰役",
+      title_back_menu_tip: "返回標題介面",
+      title_lang_tip: "切換語言",
     },
 
     ja: {
@@ -2468,26 +2680,45 @@ window.DYNAMIC_EVENTS = [
     },
   };
 
-  // Localized names for major historical nations in Chinese & Japanese
+  // Localized names for all historical nations in Chinese & Japanese
   var NATION_NAMES = {
     "zh-CN": {
       GBR:"大英帝国", FRA:"法兰西王国", PRU:"普鲁士王国", AUS:"奥地利帝国", RUS:"俄罗斯帝国", TUR:"奥斯曼帝国",
       SPA:"西班牙", POR:"葡萄牙", NET:"荷兰", BEL:"比利时", SWE:"瑞典-挪威", DEN:"丹麦", SWI:"瑞士",
       SAR:"撒丁-皮埃蒙特", TWO:"两西西里", PAP:"教皇国", TUS:"托斯卡纳", BAV:"巴伐利亚", SAX:"萨克森",
       HAN:"汉诺威", WUR:"符腾堡", BAD:"巴登", HES:"黑森", GRE:"希腊", SER:"塞尔维亚", MON:"黑山",
-      WAL:"瓦拉几亚", MOL:"摩尔达维亚", EGY:"埃及", PER:"波斯", NEJ:"内志", OMA:"阿曼", YEM:"也门",
-      AFG:"阿富汗", SIK:"锡克帝国", NEP:"尼泊尔", QNG:"大清帝国", JAP:"德川幕府", KOR:"朝鲜王朝",
-      VNM:"大南帝国", SIA:"暹罗", BUR:"缅甸", CAM:"柬埔寨", MOR:"摩洛哥", ETH:"埃塞俄比亚",
-      ZUL:"祖鲁王国", USA:"美利坚合众国", TEX:"德克萨斯共和国", MEX:"墨西哥", FCA:"中美洲联邦",
+      WAL:"瓦拉几亚", MOL:"摩尔达维亚", CIR:"切尔克西亚", IMA:"高加索伊玛目国",
+      EGY:"埃及", PER:"波斯", NEJ:"内志酋长国", OMA:"阿曼苏丹国", YEM:"也门",
+      KHI:"希瓦汗国", BUK:"布哈拉酋长国", KOK:"浩罕汗国", AFG:"阿富汗", KAL:"卡拉特汗国",
+      SIK:"锡克帝国", SND:"信德", NEP:"尼泊尔", HYD:"海得拉巴", MYS:"迈索尔", AWA:"奥德", RAJ:"拉杰普塔纳", GWA:"瓜廖尔",
+      QNG:"大清帝国", JAP:"德川幕府", KOR:"朝鲜王朝", RYU:"琉球王国",
+      VNM:"大南帝国", SIA:"暹罗", BUR:"缅甸", CAM:"柬埔寨", ACE:"亚齐苏丹国", BRU:"文莱", SUL:"苏禄苏丹国", HAW:"夏威夷王国",
+      MOR:"摩洛哥", ALG:"阿卜杜勒-卡德尔酋长国", TUN:"突尼斯", ETH:"埃塞俄比亚", DAR:"达尔富尔", WAD:"瓦达伊", BOR:"博尔努",
+      SOK:"索科托哈里发国", MAS:"马西纳", BAM:"塞古", ASH:"阿散蒂", DAH:"达荷美", LIB:"利比里亚",
+      KON:"刚果王国", LUN:"隆达帝国", BUG:"布干达", MER:"梅里纳王国", ZUL:"祖鲁王国", MAT:"马塔贝莱兰", LES:"巴苏陀兰",
+      USA:"美利坚合众国", TEX:"德克萨斯共和国", MEX:"墨西哥", FCA:"中美洲联邦",
       NGR:"新格拉纳达", VEN:"委内瑞拉", ECU:"厄瓜多尔", PEU:"秘鲁", BOL:"玻利维亚", CHL:"智利",
       ARG:"阿根廷邦联", URU:"乌拉圭", PAR:"巴拉圭", BRA:"巴西帝国", HAI:"海地",
-      GER:"德意志帝国", ITA:"意大利王国", CSA:"美利坚联盟国", ROM:"罗马尼亚", BUL:"保加利亚",
+      GER:"德意志帝国", ITA:"意大利王国", CSA:"美利坚联盟国", ZAR:"德兰士瓦", OFS:"奥兰治自由邦", ROM:"罗马尼亚", BUL:"保加利亚",
     },
     "zh-TW": {
       GBR:"大英帝國", FRA:"法蘭西王國", PRU:"普魯士王國", AUS:"奧地利帝國", RUS:"俄羅斯帝國", TUR:"鄂圖曼帝國",
       SPA:"西班牙", POR:"葡萄牙", NET:"荷蘭", BEL:"比利時", SWE:"瑞典-挪威", DEN:"丹麥", SWI:"瑞士",
-      SAR:"薩丁-皮埃蒙特", TWO:"兩西西里", PAP:"教宗國", QNG:"大清帝國", JAP:"德川幕府", KOR:"朝鮮王朝",
-      EGY:"埃及", PER:"波斯", USA:"美利堅合眾國", MEX:"墨西哥", BRA:"巴西帝國", GER:"德意志帝國", ITA:"義大利王國",
+      SAR:"薩丁-皮埃蒙特", TWO:"兩西西里", PAP:"教宗國", TUS:"托斯卡納", BAV:"巴伐利亞", SAX:"薩克森",
+      HAN:"漢諾威", WUR:"符騰堡", BAD:"巴登", HES:"黑森", GRE:"希臘", SER:"塞爾維亞", MON:"蒙特內哥羅",
+      WAL:"瓦拉幾亞", MOL:"摩爾達維亞", CIR:"切爾克西亞", IMA:"高加索伊瑪目國",
+      EGY:"埃及", PER:"波斯", NEJ:"內志酋長國", OMA:"阿曼蘇丹國", YEM:"葉門",
+      KHI:"希瓦汗國", BUK:"布哈拉酋長國", KOK:"浩罕汗國", AFG:"阿富汗", KAL:"卡拉特汗國",
+      SIK:"錫克帝國", SND:"信德", NEP:"尼泊爾", HYD:"海得拉巴", MYS:"邁索爾", AWA:"奧德", RAJ:"拉傑普塔納", GWA:"瓜廖爾",
+      QNG:"大清帝國", JAP:"德川幕府", KOR:"朝鮮王朝", RYU:"琉球王國",
+      VNM:"大南帝國", SIA:"暹羅", BUR:"緬甸", CAM:"柬埔寨", ACE:"亞齊蘇丹國", BRU:"汶萊", SUL:"蘇祿蘇丹國", HAW:"夏威夷王國",
+      MOR:"摩洛哥", ALG:"阿卜杜勒-卡德爾酋長國", TUN:"突尼西亞", ETH:"衣索比亞", DAR:"達佛", WAD:"瓦達伊", BOR:"博爾努",
+      SOK:"索科托哈里發國", MAS:"馬西納", BAM:"塞古", ASH:"阿散蒂", DAH:"達荷美", LIB:"賴比瑞亞",
+      KON:"剛果王國", LUN:"隆達帝國", BUG:"布干達", MER:"梅里納王國", ZUL:"祖魯王國", MAT:"馬塔貝萊蘭", LES:"巴蘇陀蘭",
+      USA:"美利堅合眾國", TEX:"德克薩斯共和國", MEX:"墨西哥", FCA:"中美洲聯邦",
+      NGR:"新格拉納達", VEN:"委內瑞拉", ECU:"厄瓜多", PEU:"秘魯", BOL:"玻利維亞", CHL:"智利",
+      ARG:"阿根廷邦聯", URU:"烏拉圭", PAR:"巴拉圭", BRA:"巴西帝國", HAI:"海地",
+      GER:"德意志帝國", ITA:"義大利王國", CSA:"美利堅聯盟國", ZAR:"德蘭士瓦", OFS:"奧蘭治自由邦", ROM:"羅馬尼亞", BUL:"保加利亞",
     },
     ja: {
       GBR:"イギリス帝国", FRA:"フランス王国", PRU:"プロイセン王国", AUS:"オーストリア帝国", RUS:"ロシア帝国", TUR:"オスマン帝国",
@@ -2503,8 +2734,114 @@ window.DYNAMIC_EVENTS = [
     ubranch: { infantry:"步兵", cavalry:"骑兵", artillery:"炮兵", naval:"海军舰艇" },
     cityLvl: ["", "城镇", "城市", "大城市", "大都会", "世界都市"],
     gov: { absolute:"君主专制", constitutional:"君主立宪制", republic:"共和制", theocracy:"神权政体", tribal:"部落联盟", despotic:"专制君主制", shogunate:"幕府政体" },
+    govDesc: {
+      absolute:"强有力的中央集权；易受自由主义思潮引发的动乱影响。",
+      constitutional:"均衡稳健；科研与稳定度表现更佳。",
+      republic:"科研高、动乱低，但民众较容易厌战。",
+      theocracy:"社会稳定，但对现代化改革存在阻力。",
+      tribal:"权力分散，税收能力薄弱。",
+      despotic:"传统专制王权体制。",
+      shogunate:"封建武家军事政权，倾向闭关锁国。",
+    },
+    pers: { aggressive:"好战", expansionist:"扩张", balanced:"均衡", defensive:"防御", mercantile:"重商", isolationist:"孤立" },
     bld: { workshop:"手工工坊", factory:"工厂", steel_mill:"炼钢厂", market:"市场大厅", bank:"银行", university:"大学", school:"公立学校", barracks:"兵营", port:"海军船坞", hospital:"医院", telegraph:"电报局", power_plant:"发电厂" },
+    bldDesc: {
+      workshop:"每级 +2 工业产出。",
+      factory:"每级 +6 工业产出；若本省产煤或铁则获得额外加成。",
+      steel_mill:"每级 +12 工业产出；需要本国拥有煤炭或铁矿。",
+      market:"每级 +15% 省份贸易与税收。",
+      bank:"每城市等级 +1.5 金/回合，并降低贷款利率。",
+      university:"+3 科研产出，加速识字率提升。",
+      school:"加速识字率提升，+0.8 科研产出。",
+      barracks:"本省人力 +15%，在此招募部队费用 -20%。",
+      port:"允许建造战舰，提升贸易与海军上限。",
+      hospital:"加快本省人口增长。",
+      telegraph:"降低本省动乱度，提升国家稳定度。",
+      power_plant:"本城工业产出 +25%。",
+    },
     res: { grain:"谷物", rice:"稻米", livestock:"牲畜", fish:"渔业", wool:"羊毛", cotton:"棉花", coal:"煤炭", iron:"铁矿", copper:"铜矿", timber:"木材", sugar:"蔗糖", tobacco:"烟草", coffee:"咖啡", tea:"茶叶", silk:"丝绸", spices:"香料", opium:"鸦片", gold:"黄金", silver:"白银", furs:"毛皮", wine:"葡萄酒", ivory:"象牙", dyes:"染料", rubber:"橡胶" },
+    policyAxis: { economy:"经济政策", trade:"贸易政策", conscription:"兵役制度", press:"新闻与言论" },
+    policyOpt: {
+      laissez_faire:    ["自由放任", "+10% 工业，-5% 税收效率，民间投资使建筑费用 -10%。"],
+      interventionism:  ["国家干预", "均衡发展，总生产 +5%。"],
+      state_capitalism: ["国家资本主义", "+10% 税收效率，+5% 动乱，工厂建造费用 -15%。"],
+      free_trade:       ["自由贸易", "+20% 贸易收入，关税减半，改善与重商国家的关系。"],
+      protectionism:    ["贸易保护", "关税收入 +50%，+10% 工业，-10% 贸易收入。"],
+      volunteer:        ["志愿兵役", "可征召人口为总人口 2%，降低动乱。"],
+      limited:          ["有限征兵", "可征召人口为总人口 4%。"],
+      universal:        ["普遍征兵", "可征召人口达 7%，+动乱，-2% 生产（需解锁民族主义）。"],
+      censorship:       ["国家审查", "降低动乱，-10% 科研效率。"],
+      moderate:         ["许可出版", "均衡适中。"],
+      free_press:       ["新闻自由", "+15% 科研，提升识字率，专制政体下增加动乱。"],
+    },
+    tech: {
+      a_percussion_cap:   ["火帽击发", "全天候可靠点火。解锁火帽滑膛枪与卡宾枪。"],
+      a_general_staff:    ["总参谋部", "效仿普鲁士模式的职业化军事参谋体系。"],
+      a_breech_loader:    ["德莱赛针发枪", "后膛装填步枪。解锁针发步枪与后装卡宾枪。"],
+      a_minie:            ["米涅来复枪", "线膛步枪与膨胀弹丸。解锁米涅线膛枪。"],
+      a_rifled_artillery: ["线膛火炮", "阿姆斯特朗火炮。解锁线膛野炮与舰炮。"],
+      a_railway_logistics:["军用铁路", "本国领土内移动力 +1。解锁铁路后勤营。"],
+      a_breech_artillery: ["后装钢炮", "克虏伯铸钢后装火炮。"],
+      a_repeating:        ["连发步枪", "杠杆式与弹仓供弹连发步枪。"],
+      a_machine_gun:      ["重机枪", "马克沁机枪。解锁机枪配属分队。"],
+      a_smokeless:        ["无烟火药", "现代栓动弹仓步枪（勒贝尔、毛瑟）。"],
+      a_quick_firing:     ["速射火炮", "液压驻退复进机野战炮（法国75毫米炮）。"],
+      a_modern_doctrine:  ["现代诸兵种合成", "汲取布尔战争与日俄战争的现代战术经验。"],
+      n_steam_paddle:     ["明轮蒸汽舰", "解锁蒸汽明轮护卫舰与炮艇。"],
+      n_shell_guns:       ["帕克桑开花弹炮", "用于海军战舰的爆炸性开花弹。"],
+      n_screw_propeller:  ["螺旋桨推进", "解锁螺旋桨蒸汽战列舰。"],
+      n_coaling:          ["全球加煤站", "覆盖全球的蒸汽航运补给网络。"],
+      n_ironclads:        ["铁甲舰", "光荣号与勇士号时代。解锁铁甲舰与复合装甲带。"],
+      n_turret:           ["炮塔战舰", "可旋转装甲炮塔。解锁炮塔铁甲舰/巡洋舰。"],
+      n_torpedo:          ["自航鱼雷", "白头鱼雷。解锁鱼雷艇与鱼雷武器。"],
+      n_steel_ships:      ["钢壳战列舰", "解锁前无畏舰与防护巡洋舰。"],
+      n_dreadnought:      ["无畏舰", "全重炮蒸汽轮机超级战列舰。"],
+      i_mechanized_mills: ["机械化纺织厂", "动力织布机与走锭纺纱机。解锁工厂。"],
+      i_steam_power:      ["高压蒸汽机", "高效率固定式工业蒸汽动力。"],
+      i_railways:         ["铁路运输", "解锁 1–2 级铁路建设。"],
+      i_mining:           ["深层采矿", "煤炭、铁矿与铜矿产值 +25%。"],
+      i_interchangeable:  ["标准化零件", "精密机床与可互换零部件体系。"],
+      i_bessemer:         ["贝塞麦炼钢法", "廉价量产钢铁。解锁炼钢厂与 3 级铁路。"],
+      i_chemical:         ["化学工业", "合成染料与近代化学工业。"],
+      i_electricity:      ["电气化", "解锁发电厂，大幅提升城市工业。"],
+      i_combustion:       ["内燃机", "汽油引擎普及，橡胶价值暴涨；解锁 4 级铁路。"],
+      i_mass_production:  ["大规模流水线", "现代工业流水线量产。"],
+      c_joint_stock:      ["股份制公司", "汇集社会资本开展远洋贸易。"],
+      c_central_bank:     ["中央银行", "解锁银行建筑，降低国家贷款利率。"],
+      c_telegraph:        ["有线电报", "即时通信。解锁电报局与野战电报分队。"],
+      c_steamship_lines:  ["蒸汽轮船航线", "定期化远洋商业航运网络。"],
+      c_stock_exchange:   ["现代证券交易所", "大规模资本市场融资。"],
+      c_canals:           ["运河工程", "苏伊士时代的大型航运运河工程。"],
+      c_gold_standard:    ["金本位制", "稳定国际货币体系与财政信用。"],
+      c_telephone:        ["电话通信", "贝尔发明的语音通信网络。"],
+      c_conglomerates:    ["工业托拉斯", "大型垄断财团与卡特尔企业。"],
+      s_bureaucracy:      ["理性官僚制", "职业化近代文官行政体系。"],
+      s_public_schooling: ["国民初等教育", "国家推行基础教育，识字率更快提升。"],
+      s_anesthesia:       ["近代麻醉术", "乙醚与氯仿。解锁野战医疗队，降低伤亡。"],
+      s_nationalism:      ["民族主义", "民族觉醒思潮。解锁普遍征兵制。"],
+      s_quinine:          ["奎宁防疟", "允许深入殖民非洲与东南亚热带内陆。"],
+      s_sanitation:       ["公共卫生", "城市下水道与洁净水源。解锁医院建筑。"],
+      s_colonial_admin:   ["殖民总督制", "殖民费用降低 25%，殖民扩张更迅速。"],
+      s_germ_theory:      ["细菌学说", "巴斯德与李斯特的近代医学革命。"],
+      s_mass_press:       ["大众报刊", "廉价报纸与近代舆论传播。"],
+      s_social_insurance: ["社会保险制度", "俾斯麦式近代福利与劳工保障体系。"],
+      s_mass_politics:    ["大众政治", "现代政党政治与普选权运动。"],
+    },
+    doctrine: { levy:"民兵 / 征召兵", regular:"常备正规军", veteran:"精锐老兵", guard:"皇家近卫军" },
+    weapon: {
+      flintlock:"燧发滑膛枪", percussion:"火帽滑膛枪", minie:"米涅线膛枪", needle_gun:"德莱赛针发枪", repeating:"连发步枪", smokeless:"无烟栓动步枪",
+      sabre_lance:"军刀与骑枪", carbine:"火帽卡宾枪", breech_carb:"后装卡宾枪", rep_carbine:"连发卡宾枪", modern_cav:"无烟骑兵步枪",
+      smooth_gun:"青铜滑膛野炮", rifled_gun:"阿姆斯特朗线膛炮", krupp_steel:"克虏伯后装钢炮", quick_fire:"75毫米速射炮",
+      sail_liner:"风帆战列舰", paddle_steam:"明轮蒸汽护卫舰", screw_liner:"螺旋桨战列舰", ironclad:"舷侧铁甲舰", turret_ship:"炮塔铁甲舰", predread:"钢壳前无畏舰", dreadnought:"无畏级战列舰",
+    },
+    attachment: {
+      none:"无配属", pioneers:"工兵先锋", scouts:"轻骑侦察兵", medical:"野战医疗队", telegraph:"野战电报分队",
+      rail_log:"铁路后勤营", maxims:"马克沁机枪队", shell_guns:"帕克桑开花弹炮", armor_belt:"复合装甲带", torpedoes:"鱼雷艇编队",
+    },
+    defaultTpl: {
+      "Line Infantry":"线列步兵", "Irregular Levy":"非正规征召兵", "Hussar Cavalry":"骠骑兵", "Tribal Horsemen":"部族骑兵",
+      "Field Artillery":"野战炮兵", "Ship of the Line":"风帆战列舰", "Coastal Squadron":"近海舰队",
+    },
   };
 
   var currentLang = "en";
@@ -2536,6 +2873,10 @@ window.DYNAMIC_EVENTS = [
   }
 
   function season(idx) { return t("season_" + idx); }
+  function seasonFromEn(str) {
+    var idx = ["Winter", "Spring", "Summer", "Autumn"].indexOf(str);
+    return idx >= 0 ? season(idx) : str;
+  }
   function terrainName(id) {
     if (isZh() && EXTRA_ZH.terrain[id]) return EXTRA_ZH.terrain[id];
     return (window.RULES.TERRAIN[id] || { name: id }).name;
@@ -2548,9 +2889,21 @@ window.DYNAMIC_EVENTS = [
     if (isZh() && EXTRA_ZH.gov[id]) return EXTRA_ZH.gov[id];
     return (window.RULES.GOVERNMENTS[id] || { name: id }).name;
   }
+  function govDesc(id) {
+    if (isZh() && EXTRA_ZH.govDesc[id]) return EXTRA_ZH.govDesc[id];
+    return (window.RULES.GOVERNMENTS[id] || { desc: "" }).desc || "";
+  }
+  function persName(id) {
+    if (isZh() && EXTRA_ZH.pers[id]) return EXTRA_ZH.pers[id];
+    return id || "";
+  }
   function buildingName(id) {
     if (isZh() && EXTRA_ZH.bld[id]) return EXTRA_ZH.bld[id];
     return (window.RULES.BUILDINGS[id] || { name: id }).name;
+  }
+  function buildingDesc(id) {
+    if (isZh() && EXTRA_ZH.bldDesc[id]) return EXTRA_ZH.bldDesc[id];
+    return (window.RULES.BUILDINGS[id] || { desc: "" }).desc || "";
   }
   function cityLevelName(lvl) {
     if (isZh() && EXTRA_ZH.cityLvl[lvl]) return EXTRA_ZH.cityLvl[lvl];
@@ -2560,9 +2913,52 @@ window.DYNAMIC_EVENTS = [
     if (isZh() && EXTRA_ZH.branch[id]) return EXTRA_ZH.branch[id];
     return (window.RULES.TECH_BRANCHES[id] || { name: id }).name;
   }
+  function techName(id) {
+    if (isZh() && EXTRA_ZH.tech[id]) return EXTRA_ZH.tech[id][0];
+    return (window.RULES.TECH_BY_ID[id] || { name: id }).name;
+  }
+  function techDesc(id) {
+    if (isZh() && EXTRA_ZH.tech[id]) return EXTRA_ZH.tech[id][1];
+    return (window.RULES.TECH_BY_ID[id] || { desc: "" }).desc || "";
+  }
+  function policyAxisName(axis) {
+    if (isZh() && EXTRA_ZH.policyAxis[axis]) return EXTRA_ZH.policyAxis[axis];
+    return (window.RULES.POLICIES[axis] || { name: axis }).name;
+  }
+  function policyOptName(axis, optId) {
+    if (isZh() && EXTRA_ZH.policyOpt[optId]) return EXTRA_ZH.policyOpt[optId][0];
+    var ax = window.RULES.POLICIES[axis];
+    return (ax && ax.options[optId] ? ax.options[optId].name : optId);
+  }
+  function policyOptDesc(axis, optId) {
+    if (isZh() && EXTRA_ZH.policyOpt[optId]) return EXTRA_ZH.policyOpt[optId][1];
+    var ax = window.RULES.POLICIES[axis];
+    return (ax && ax.options[optId] ? ax.options[optId].desc : "");
+  }
   function unitBranchName(id) {
     if (isZh() && EXTRA_ZH.ubranch[id]) return EXTRA_ZH.ubranch[id];
     return (window.UNIT_DESIGNER.BRANCHES[id] || { name: id }).name;
+  }
+  function doctrineName(id) {
+    if (isZh() && EXTRA_ZH.doctrine[id]) return EXTRA_ZH.doctrine[id];
+    var d = window.UNIT_DESIGNER.DOCTRINES.find(function (x) { return x.id === id; });
+    return d ? d.name : id;
+  }
+  function weaponName(branchId, id) {
+    if (isZh() && EXTRA_ZH.weapon[id]) return EXTRA_ZH.weapon[id];
+    var list = window.UNIT_DESIGNER.WEAPONS[branchId] || [];
+    var w = list.find(function (x) { return x.id === id; });
+    return w ? w.name : id;
+  }
+  function attachmentName(id) {
+    if (isZh() && EXTRA_ZH.attachment[id]) return EXTRA_ZH.attachment[id];
+    var a = window.UNIT_DESIGNER.ATTACHMENTS.find(function (x) { return x.id === id; });
+    return a ? a.name : id;
+  }
+  function templateName(tpl) {
+    if (!tpl) return "";
+    if (isZh() && EXTRA_ZH.defaultTpl[tpl.name]) return EXTRA_ZH.defaultTpl[tpl.name];
+    return tpl.name;
   }
 
   function setLang(code) {
@@ -2585,6 +2981,10 @@ window.DYNAMIC_EVENTS = [
       var key = el.getAttribute("data-i18n-placeholder");
       el.setAttribute("placeholder", t(key));
     });
+    document.querySelectorAll("[data-i18n-title]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n-title");
+      el.setAttribute("title", t(key));
+    });
   }
 
   function populateSelects() {
@@ -2605,13 +3005,26 @@ window.DYNAMIC_EVENTS = [
     populateSelects: populateSelects,
     nationName: nationName,
     season: season,
+    seasonFromEn: seasonFromEn,
     terrainName: terrainName,
     resourceName: resourceName,
     govName: govName,
+    govDesc: govDesc,
+    persName: persName,
     buildingName: buildingName,
+    buildingDesc: buildingDesc,
     cityLevelName: cityLevelName,
     techBranchName: techBranchName,
+    techName: techName,
+    techDesc: techDesc,
+    policyAxisName: policyAxisName,
+    policyOptName: policyOptName,
+    policyOptDesc: policyOptDesc,
     unitBranchName: unitBranchName,
+    doctrineName: doctrineName,
+    weaponName: weaponName,
+    attachmentName: attachmentName,
+    templateName: templateName,
   };
 })();
 
@@ -5651,10 +6064,13 @@ window.DYNAMIC_EVENTS = [
       ctx.moveTo(spt[0], spt[1] - 14); ctx.lineTo(spt[0], spt[1] + 14);
       ctx.stroke();
       ctx.fillStyle = "rgba(22, 18, 13, 0.88)";
-      ctx.fillRect(spt[0] + 14, spt[1] - 12, 175, 22);
+      ctx.fillRect(spt[0] + 14, spt[1] - 12, 185, 22);
       ctx.fillStyle = insideTarget ? "#f5d061" : "#ff9b9b";
       ctx.font = "600 11px Georgia, serif";
-      ctx.fillText(insideTarget ? "Click to Found City Here" : "Move inside " + st.provinces[this.foundCityProv].name, spt[0] + 20, spt[1] + 3);
+      var fcTxt = insideTarget
+        ? (window.I18N ? window.I18N.t("canvas_click_found") : "Click to Found City Here")
+        : (window.I18N ? window.I18N.t("canvas_move_inside", { prov: st.provinces[this.foundCityProv].name }) : "Move inside " + st.provinces[this.foundCityProv].name);
+      ctx.fillText(fcTxt, spt[0] + 20, spt[1] + 3);
       ctx.restore();
     }
 
@@ -5883,6 +6299,35 @@ window.DYNAMIC_EVENTS = [
     var dragging = false, moved = false;
     var downX = 0, downY = 0, startCx = 0, startCy = 0;
 
+    function handleTap(sx, sy, origEvent, isTouch) {
+      if (sx < 0 || sy < 0 || sx > self.viewW || sy > self.viewH) return;
+      var mp = self.screenToMap(sx, sy);
+
+      // 1. Found City exact map placement mode
+      if (self.foundCityProv >= 0) {
+        self.cursorMapX = mp[0]; self.cursorMapY = mp[1];
+        var hitP = self.hitTestProvince(mp[0], mp[1]);
+        if (self.opts.onFoundCityClick) self.opts.onFoundCityClick(hitP, mp[0], mp[1]);
+        return;
+      }
+
+      // 2. Check unit badge clicks/taps first (extra padding on touch)
+      if (!self.opts.previewOnly) {
+        var pad = isTouch ? 10 : 0;
+        for (var i = self.unitHitboxes.length - 1; i >= 0; i--) {
+          var hb = self.unitHitboxes[i];
+          if (Math.abs(sx - hb.x) <= hb.w * 0.55 + pad && Math.abs(sy - hb.y) <= hb.h * 0.65 + pad) {
+            if (self.opts.onUnitClick) self.opts.onUnitClick(hb.id, origEvent);
+            return;
+          }
+        }
+      }
+
+      // 3. Province click/tap
+      var pid = self.hitTestProvince(mp[0], mp[1]);
+      if (self.opts.onProvinceClick) self.opts.onProvinceClick(pid, origEvent);
+    }
+
     this.canvas.addEventListener("mousedown", function (e) {
       if (e.button === 2) return;
       dragging = true; moved = false;
@@ -5922,31 +6367,7 @@ window.DYNAMIC_EVENTS = [
       dragging = false;
       if (moved) return;
       var rect = self.canvas.getBoundingClientRect();
-      var sx = e.clientX - rect.left, sy = e.clientY - rect.top;
-      if (sx < 0 || sy < 0 || sx > self.viewW || sy > self.viewH) return;
-      var mp = self.screenToMap(sx, sy);
-
-      // 1. Found City exact map placement mode
-      if (self.foundCityProv >= 0) {
-        var hitP = self.hitTestProvince(mp[0], mp[1]);
-        if (self.opts.onFoundCityClick) self.opts.onFoundCityClick(hitP, mp[0], mp[1]);
-        return;
-      }
-
-      // 2. Check unit badge clicks first
-      if (!self.opts.previewOnly) {
-        for (var i = self.unitHitboxes.length - 1; i >= 0; i--) {
-          var hb = self.unitHitboxes[i];
-          if (Math.abs(sx - hb.x) <= hb.w * 0.55 && Math.abs(sy - hb.y) <= hb.h * 0.65) {
-            if (self.opts.onUnitClick) self.opts.onUnitClick(hb.id, e);
-            return;
-          }
-        }
-      }
-
-      // 3. Province click
-      var pid = self.hitTestProvince(mp[0], mp[1]);
-      if (self.opts.onProvinceClick) self.opts.onProvinceClick(pid, e);
+      handleTap(e.clientX - rect.left, e.clientY - rect.top, e, false);
     });
 
     this.canvas.addEventListener("contextmenu", function (e) {
@@ -5971,6 +6392,87 @@ window.DYNAMIC_EVENTS = [
       self._clampCamera();
       self.render();
     }, { passive: false });
+
+    // ---- Touch Events (Tap to select, 1-finger drag to pan, 2-finger pinch to zoom) ----
+    var tDragging = false, tMoved = false, tPinching = false, tHadPinch = false;
+    var tDownX = 0, tDownY = 0, tStartCx = 0, tStartCy = 0;
+    var pinchDist0 = 0, pinchZoom0 = 1, pinchMap0 = [0, 0];
+
+    this.canvas.addEventListener("touchstart", function (e) {
+      if (e.touches.length === 1) {
+        e.preventDefault();
+        var t0 = e.touches[0];
+        tDragging = true; tMoved = false; tPinching = false; tHadPinch = false;
+        tDownX = t0.clientX; tDownY = t0.clientY;
+        tStartCx = self.cx; tStartCy = self.cy;
+      } else if (e.touches.length === 2) {
+        e.preventDefault();
+        tDragging = false; tPinching = true; tHadPinch = true;
+        var a = e.touches[0], b = e.touches[1];
+        pinchDist0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1;
+        pinchZoom0 = self.zoom;
+        var rect = self.canvas.getBoundingClientRect();
+        var mx = (a.clientX + b.clientX) * 0.5 - rect.left;
+        var my = (a.clientY + b.clientY) * 0.5 - rect.top;
+        pinchMap0 = self.screenToMap(mx, my);
+      }
+    }, { passive: false });
+
+    this.canvas.addEventListener("touchmove", function (e) {
+      if (tPinching && e.touches.length === 2) {
+        e.preventDefault();
+        var a = e.touches[0], b = e.touches[1];
+        var dist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1;
+        var rect = self.canvas.getBoundingClientRect();
+        var mx = (a.clientX + b.clientX) * 0.5 - rect.left;
+        var my = (a.clientY + b.clientY) * 0.5 - rect.top;
+        self.zoom = Math.max(self.minZoom, Math.min(self.maxZoom, pinchZoom0 * (dist / pinchDist0)));
+        var after = self.screenToMap(mx, my);
+        self.cx += pinchMap0[0] - after[0];
+        self.cy += pinchMap0[1] - after[1];
+        self._clampCamera();
+        self.render();
+      } else if (tDragging && e.touches.length === 1) {
+        e.preventDefault();
+        var t0 = e.touches[0];
+        var dx = t0.clientX - tDownX, dy = t0.clientY - tDownY;
+        if (Math.abs(dx) > 8 || Math.abs(dy) > 8) tMoved = true;
+        if (tMoved) {
+          self.cx = tStartCx - dx / self.zoom;
+          self.cy = tStartCy - dy / self.zoom;
+          self._clampCamera();
+          self.render();
+        }
+      }
+    }, { passive: false });
+
+    this.canvas.addEventListener("touchend", function (e) {
+      if (e.touches.length === 1 && tPinching) {
+        // Transition smoothly from pinch to 1-finger pan without jump
+        tPinching = false;
+        tDragging = true;
+        tMoved = true;
+        tDownX = e.touches[0].clientX;
+        tDownY = e.touches[0].clientY;
+        tStartCx = self.cx;
+        tStartCy = self.cy;
+        return;
+      }
+      if (e.touches.length === 0) {
+        var wasTap = tDragging && !tMoved && !tHadPinch;
+        tDragging = false; tPinching = false; tHadPinch = false;
+        if (wasTap && e.changedTouches && e.changedTouches.length) {
+          e.preventDefault();
+          var ct = e.changedTouches[0];
+          var rect = self.canvas.getBoundingClientRect();
+          handleTap(ct.clientX - rect.left, ct.clientY - rect.top, e, true);
+        }
+      }
+    }, { passive: false });
+
+    this.canvas.addEventListener("touchcancel", function () {
+      tDragging = false; tPinching = false; tHadPinch = false;
+    });
   };
 
   function drawStar(ctx, cx, cy, spikes, outerR, innerR) {
@@ -6056,7 +6558,7 @@ window.DYNAMIC_EVENTS = [
     if (pid < 0 || !state.provinces[pid]) {
       var cap = state.provinces.find(function (p) { return p.owner === tag && p.isCapital; });
       if (cap) { pid = cap.id; ui.selectedProv = pid; }
-      else { el.innerHTML = '<div class="card muted">Click any province on the world map to inspect it, found cities, build factories, or recruit troops.</div>'; return; }
+      else { el.innerHTML = '<div class="card muted">' + T("click_prov_hint") + '</div>'; return; }
     }
     var p = state.provinces[pid];
     var ownerNat = p.owner ? state.nations[p.owner] : null;
@@ -6082,7 +6584,7 @@ window.DYNAMIC_EVENTS = [
       '<div class="kv-row"><span>' + T("population") + '</span><span><strong>' + Math.round(p.pop).toLocaleString() + 'k</strong> (' + esc(p.culture) + ')</span></div>' +
       '<div class="kv-row"><span>' + T("prov_wealth") + '</span><span class="pos">' + p.wealth.toFixed(1) + '</span></div>' +
       '<div class="kv-row"><span>' + T("unrest_dev") + '</span><span class="' + (p.unrest > 45 ? 'neg' : p.unrest > 20 ? 'warn' : 'pos') + '">' + Math.round(p.unrest) + '%</span> / <span>' + Math.round(p.devastation || 0) + '%</span></div>' +
-      '<div class="kv-row"><span>' + T("infrastructure") + '</span><span>Rail Lv.' + (p.railway || 0) + ' &bull; Fort Lv.' + (p.fort || 0) + '</span></div>';
+      '<div class="kv-row"><span>' + T("infrastructure") + '</span><span>' + T("rail_short", { n: p.railway || 0 }) + ' &bull; ' + T("fort_short", { n: p.fort || 0 }) + '</span></div>';
 
     // Actions for unclaimed or foreign or owned
     if (!p.owner) {
@@ -6095,7 +6597,7 @@ window.DYNAMIC_EVENTS = [
       var railCost = Math.round((window.RULES.RAILWAY.cost[(p.railway || 0) + 1] || 200) * m.buildCost);
       var fortCost = Math.round((window.RULES.FORT.cost[(p.fort || 0) + 1] || 180) * m.buildCost);
       html += '<div class="btn-row">' +
-        '<button class="btn btn-xs" id="act-build-rail" ' + ((p.railway || 0) >= m.railMax ? 'disabled title="Need Railway tech"' : '') + '>' + T("rail_btn", { cost: railCost }) + '</button>' +
+        '<button class="btn btn-xs" id="act-build-rail" ' + ((p.railway || 0) >= m.railMax ? 'disabled title="' + esc(T("need_rail_tech")) + '"' : '') + '>' + T("rail_btn", { cost: railCost }) + '</button>' +
         '<button class="btn btn-xs" id="act-build-fort" ' + ((p.fort || 0) >= window.RULES.FORT.max ? 'disabled' : '') + '>' + T("fort_btn", { cost: fortCost }) + '</button>' +
         (p.unrest >= 10 ? '<button class="btn btn-xs" id="act-pacify">' + T("pacify_btn") + '</button>' : '') +
       '</div>';
@@ -6107,7 +6609,7 @@ window.DYNAMIC_EVENTS = [
     if (pQueue.length) {
       html += '<div class="card"><div class="card-title">' + T("under_construction") + '</div>' +
         pQueue.map(function (q) {
-          var nm = q.kind === "building" ? window.I18N.buildingName(q.target) : q.kind === "railway" ? "Railway Lv." + q.target : "Fort Lv." + q.target;
+          var nm = q.kind === "building" ? window.I18N.buildingName(q.target) : q.kind === "railway" ? T("rail_short", { n: q.target }) : T("fort_short", { n: q.target });
           return '<div class="kv-row"><span>🔨 ' + esc(nm) + '</span><span class="warn">' + T("turns_left", { n: q.turnsLeft }) + '</span></div>';
         }).join("") + '</div>';
     }
@@ -6135,7 +6637,7 @@ window.DYNAMIC_EVENTS = [
           '<div class="city-blds">' +
           (bKeys.length ? bKeys.map(function (bid) {
             var bd = window.RULES.BUILDINGS[bid];
-            return '<span class="bld-chip" title="' + esc(bd.desc) + '">' + bd.icon + ' ' + esc(window.I18N.buildingName(bid)) + (ct.buildings[bid] > 1 ? ' ×' + ct.buildings[bid] : '') + '</span>';
+            return '<span class="bld-chip" title="' + esc(window.I18N.buildingDesc(bid)) + '">' + bd.icon + ' ' + esc(window.I18N.buildingName(bid)) + (ct.buildings[bid] > 1 ? ' ×' + ct.buildings[bid] : '') + '</span>';
           }).join("") : '<span class="muted" style="font-size:11px">' + T("no_structures") + '</span>') +
           '</div>';
 
@@ -6143,7 +6645,7 @@ window.DYNAMIC_EVENTS = [
           html += '<div class="btn-row">';
           if (nextCfg) {
             var canUp = p.pop >= nextCfg.minPop && nat.treasury >= upCost;
-            html += '<button class="btn btn-xs btn-emerald act-upgrade-city" data-ci="' + ci + '" ' + (canUp ? '' : 'title="Need ' + nextCfg.minPop + 'k pop & ' + upCost + 'g"') + '>' + T("expand_to", { name: esc(window.I18N.cityLevelName(ct.level + 1)), cost: upCost }) + '</button>';
+            html += '<button class="btn btn-xs btn-emerald act-upgrade-city" data-ci="' + ci + '" ' + (canUp ? '' : 'title="' + esc(T("need_pop_gold", { pop: nextCfg.minPop, cost: upCost })) + '"') + '>' + T("expand_to", { name: esc(window.I18N.cityLevelName(ct.level + 1)), cost: upCost }) + '</button>';
           }
           html += '<button class="btn btn-xs act-open-city-build" data-ci="' + ci + '">' + T("construct_btn") + '</button></div>';
         }
@@ -6162,7 +6664,7 @@ window.DYNAMIC_EVENTS = [
       armiesHere.concat(fleetsHere).forEach(function (u) {
         var st = window.Military.calcArmyCombatStats(state, u);
         var isU = u.owner === tag;
-        html += '<div class="kv-row"><span>' + (u.domain === "sea" ? "⛵ " : "⚔️ ") + '<strong>' + esc(u.name) + '</strong> (' + u.regiments.length + ' reg, ' + st.men.toLocaleString() + ')</span>' +
+        html += '<div class="kv-row"><span>' + (u.domain === "sea" ? "⛵ " : "⚔️ ") + '<strong>' + esc(u.name) + '</strong> (' + T("reg_short", { n: u.regiments.length }) + ', ' + st.men.toLocaleString() + ')</span>' +
           (isU ? '<button class="btn btn-xs btn-gold act-select-unit" data-uid="' + u.id + '">' + T("command_btn") + '</button>' : '<span class="muted">' + esc(N(state.nations[u.owner])) + '</span>') +
           '</div>';
       });
@@ -6173,7 +6675,7 @@ window.DYNAMIC_EVENTS = [
         '<div style="display:flex;gap:5px"><select id="prov-recruit-tpl" style="flex:1">' +
         nat.templates.map(function (tpl) {
           var s = window.UNIT_DESIGNER.calcStats(tpl);
-          return '<option value="' + tpl.id + '">' + tpl.icon + ' ' + esc(tpl.name) + ' (' + s.cost + 'g, ' + (s.manpower / 1000) + 'k MP)</option>';
+          return '<option value="' + tpl.id + '">' + tpl.icon + ' ' + esc(window.I18N.templateName(tpl)) + ' (' + s.cost + 'g, ' + T("mp_short", { n: (s.manpower / 1000) }) + ')</option>';
         }).join("") +
         '</select><button class="btn btn-gold btn-xs" id="act-prov-recruit">' + T("recruit_btn") + '</button></div></div>';
     }
@@ -6296,7 +6798,7 @@ window.DYNAMIC_EVENTS = [
         state.provinces.filter(function (p) { return p.owner === tag; })
           .sort(function (a, b) { return b.wealth - a.wealth; }).slice(0, 8)
           .map(function (p) {
-            return '<div class="kv-row" style="cursor:pointer" data-jump-prov="' + p.id + '"><span>' + esc(p.name) + ' (' + p.cities.length + ' cities)</span><span class="pos">' + p.wealth.toFixed(1) + '</span></div>';
+            return '<div class="kv-row" style="cursor:pointer" data-jump-prov="' + p.id + '"><span>' + esc(p.name) + ' (' + T("cities_count_short", { n: p.cities.length }) + ')</span><span class="pos">' + p.wealth.toFixed(1) + '</span></div>';
           }).join("") +
       '</div>';
 
@@ -6323,7 +6825,7 @@ window.DYNAMIC_EVENTS = [
       '<div class="card-title"><span>' + T("realm_const") + '</span><span class="badge ' + (n.civ ? 'badge-green' : 'badge-red') + '">' + (n.civ ? T("civilized") : T("uncivilized")) + '</span></div>' +
       '<div class="kv-row"><span>' + T("ruler") + '</span><strong>' + esc(n.ruler) + '</strong></div>' +
       '<div class="kv-row"><span>' + T("government") + '</span><strong>' + esc(window.I18N.govName(n.gov)) + '</strong></div>' +
-      '<div class="muted" style="font-size:11.5px;margin:4px 0">' + esc(gov.desc) + '</div>' +
+      '<div class="muted" style="font-size:11.5px;margin:4px 0">' + esc(window.I18N.govDesc(n.gov)) + '</div>' +
       '<div class="kv-row"><span>' + T("stability") + '</span><strong class="' + (n.stability >= 55 ? 'pos' : n.stability >= 30 ? 'warn' : 'neg') + '">' + Math.round(n.stability) + '%</strong></div>' +
       '<div class="kv-row"><span>' + T("war_exhaustion") + '</span><strong class="' + (n.warExhaustion > 35 ? 'neg' : 'pos') + '">' + Math.round(n.warExhaustion) + '%</strong></div>' +
       '<div class="kv-row"><span>' + T("literacy") + '</span><strong>' + (n.literacy * 100).toFixed(1) + '%</strong></div>' +
@@ -6342,18 +6844,18 @@ window.DYNAMIC_EVENTS = [
 
     // Policy Axes
     html += '<div class="card"><div class="card-title"><span>' + T("national_edicts") + '</span>' +
-      (n.policyCooldown > 0 ? '<span class="badge badge-red">CD: ' + n.policyCooldown + 't</span>' : '<span class="badge badge-green">' + T("ready") + '</span>') + '</div>';
+      (n.policyCooldown > 0 ? '<span class="badge badge-red">' + T("cd_turns", { n: n.policyCooldown }) + '</span>' : '<span class="badge badge-green">' + T("ready") + '</span>') + '</div>';
 
     Object.keys(window.RULES.POLICIES).forEach(function (axis) {
       var ax = window.RULES.POLICIES[axis];
-      html += '<div style="margin-bottom:9px"><div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:4px">' + esc(ax.name) + '</div><div class="btn-row" style="margin-top:0">';
+      html += '<div style="margin-bottom:9px"><div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:4px">' + esc(window.I18N.policyAxisName(axis)) + '</div><div class="btn-row" style="margin-top:0">';
       Object.keys(ax.options).forEach(function (optId) {
         var opt = ax.options[optId];
         var active = n.policies[axis] === optId;
         var locked = opt.req && !n.techs[opt.req];
-        html += '<button class="btn btn-xs ' + (active ? 'btn-gold' : '') + ' act-policy" data-axis="' + axis + '" data-opt="' + optId + '" ' + (locked || active ? 'disabled' : '') + ' title="' + esc(opt.desc) + '">' + esc(opt.name) + '</button>';
+        html += '<button class="btn btn-xs ' + (active ? 'btn-gold' : '') + ' act-policy" data-axis="' + axis + '" data-opt="' + optId + '" ' + (locked || active ? 'disabled' : '') + ' title="' + esc(window.I18N.policyOptDesc(axis, optId)) + '">' + esc(window.I18N.policyOptName(axis, optId)) + '</button>';
       });
-      html += '</div><div class="muted" style="font-size:11px;margin-top:3px">' + esc(ax.options[n.policies[axis]].desc) + '</div></div>';
+      html += '</div><div class="muted" style="font-size:11px;margin-top:3px">' + esc(window.I18N.policyOptDesc(axis, n.policies[axis])) + '</div></div>';
     });
     html += '</div>';
 
@@ -6397,9 +6899,9 @@ window.DYNAMIC_EVENTS = [
       '<div class="card-title"><span>' + T("active_research") + '</span><span class="badge badge-blue">+' + n.stats.researchPerTurn.toFixed(1) + ' ' + T("per_turn") + '</span></div>';
     if (cur) {
       var turnsEst = Math.max(1, Math.ceil((curCost - n.researchPoints) / Math.max(0.5, n.stats.researchPerTurn)));
-      html += '<div style="font-weight:700;margin-bottom:4px">' + esc(cur.name) + ' <span class="muted">(' + Math.floor(n.researchPoints) + ' / ' + curCost + ' &bull; ~' + T("turns_left", { n: turnsEst }) + ')</span></div>' +
+      html += '<div style="font-weight:700;margin-bottom:4px">' + esc(window.I18N.techName(cur.id)) + ' <span class="muted">(' + Math.floor(n.researchPoints) + ' / ' + curCost + ' &bull; ~' + T("turns_left", { n: turnsEst }) + ')</span></div>' +
         '<div class="bar-bg"><div class="bar-fill blue" style="width:' + pct + '%"></div></div>' +
-        '<div class="muted" style="font-size:11px;margin-top:4px">' + esc(cur.desc) + '</div>';
+        '<div class="muted" style="font-size:11px;margin-top:4px">' + esc(window.I18N.techDesc(cur.id)) + '</div>';
     } else {
       html += '<div class="warn" style="font-size:12px">' + T("no_tech_selected") + '</div>';
     }
@@ -6421,14 +6923,14 @@ window.DYNAMIC_EVENTS = [
       var avail = window.Economy.canResearch(state, tag, t.id);
       var cost = window.Economy.effectiveTechCost(state, tag, t.id);
       var cls = done ? "done" : active ? "active" : avail ? "" : "locked";
-      var reqText = t.req.length ? (T("requires") + ": " + t.req.map(function (r) { return window.RULES.TECH_BY_ID[r].name; }).join(", ")) : T("base_era");
+      var reqText = t.req.length ? (T("requires") + ": " + t.req.map(function (r) { return window.I18N.techName(r); }).join(", ")) : T("base_era");
 
       html += '<div class="tech-card ' + cls + '">' +
         '<div style="display:flex;justify-content:space-between;align-items:center">' +
-          '<strong>' + esc(t.name) + '</strong>' +
-          '<span class="badge ' + (done ? 'badge-green' : active ? 'badge-gold' : '') + '">' + (done ? T("researched") : active ? T("researching") : t.year + ' • ' + cost + ' pts') + '</span>' +
+          '<strong>' + esc(window.I18N.techName(t.id)) + '</strong>' +
+          '<span class="badge ' + (done ? 'badge-green' : active ? 'badge-gold' : '') + '">' + (done ? T("researched") : active ? T("researching") : t.year + ' • ' + T("pts_short", { n: cost })) + '</span>' +
         '</div>' +
-        '<div class="muted" style="font-size:11.5px;margin:3px 0">' + esc(t.desc) + '</div>' +
+        '<div class="muted" style="font-size:11.5px;margin:3px 0">' + esc(window.I18N.techDesc(t.id)) + '</div>' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">' +
           '<span class="muted" style="font-size:10.5px">' + esc(reqText) + '</span>' +
           (!done && !active && avail ? '<button class="btn btn-xs btn-gold act-pick-tech" data-tid="' + t.id + '">' + T("research_btn") + '</button>' : '') +
@@ -6442,8 +6944,9 @@ window.DYNAMIC_EVENTS = [
     });
     el.querySelectorAll(".act-pick-tech").forEach(function (b) {
       b.addEventListener("click", function () {
-        var r = window.Economy.selectTech(state, tag, b.getAttribute("data-tid"));
-        if (r.ok) ui.toast("Researching " + window.RULES.TECH_BY_ID[b.getAttribute("data-tid")].name + ".", "ok");
+        var tid = b.getAttribute("data-tid");
+        var r = window.Economy.selectTech(state, tag, tid);
+        if (r.ok) ui.toast(T("toast_researching", { name: window.I18N.techName(tid) }), "ok");
         ui.refreshAll(false);
       });
     });
@@ -6482,16 +6985,16 @@ window.DYNAMIC_EVENTS = [
 
       html += '<div class="card" style="border-color:var(--border-gold)">' +
         '<div class="card-title"><span><span class="color-swatch" style="display:inline-block;vertical-align:middle;background:' + tn.color + '"></span> ' + esc(N(tn)) + ' (#' + tn.stats.rank + ')</span>' +
-        '<span class="badge ' + (rel >= 25 ? 'badge-green' : rel <= -25 ? 'badge-red' : '') + '">Rel: ' + (rel >= 0 ? '+' : '') + rel + '</span></div>' +
-        '<div class="kv-row"><span>' + T("ruler_pers") + '</span><span>' + esc(tn.ruler) + ' (' + esc(tn.pers) + ')</span></div>' +
+        '<span class="badge ' + (rel >= 25 ? 'badge-green' : rel <= -25 ? 'badge-red' : '') + '">' + T("rel_short", { v: (rel >= 0 ? '+' : '') + rel }) + '</span></div>' +
+        '<div class="kv-row"><span>' + T("ruler_pers") + '</span><span>' + esc(tn.ruler) + ' (' + esc(window.I18N.persName(tn.pers)) + ')</span></div>' +
         '<div class="kv-row"><span>' + T("mil_nav_ind") + '</span><span>' + tn.stats.milPower + ' / ' + tn.stats.navPower + ' / ' + tn.stats.industry + '</span></div>' +
         '<div style="margin:5px 0;display:flex;gap:4px;flex-wrap:wrap">' +
-          (atWar ? '<span class="badge badge-red">AT WAR</span>' : '') +
-          (tr.alliance ? '<span class="badge badge-blue">Allied</span>' : '') +
-          (tr.trade ? '<span class="badge badge-green">Trade Pact</span>' : '') +
-          (tr.nap ? '<span class="badge">NAP</span>' : '') +
-          (tr.access ? '<span class="badge">Access</span>' : '') +
-          (truce ? '<span class="badge badge-gold">Truce</span>' : '') +
+          (atWar ? '<span class="badge badge-red">' + T("badge_at_war") + '</span>' : '') +
+          (tr.alliance ? '<span class="badge badge-blue">' + T("badge_allied") + '</span>' : '') +
+          (tr.trade ? '<span class="badge badge-green">' + T("badge_trade_pact") + '</span>' : '') +
+          (tr.nap ? '<span class="badge">' + T("badge_nap") + '</span>' : '') +
+          (tr.access ? '<span class="badge">' + T("badge_access") + '</span>' : '') +
+          (truce ? '<span class="badge badge-gold">' + T("badge_truce") + '</span>' : '') +
         '</div>' +
         '<div class="btn-row">' +
           (!atWar ? '<button class="btn btn-xs act-dip" data-act="improve">' + T("improve_rel") + '</button>' : '') +
@@ -6525,7 +7028,7 @@ window.DYNAMIC_EVENTS = [
         html += '<div class="nation-row ' + (diploTargetTag === x.tag ? 'selected' : '') + ' act-dip-pick" data-tag="' + x.tag + '">' +
           '<span class="color-swatch" style="background:' + x.color + '"></span>' +
           '<span class="n-name">' + esc(N(x)) + '</span>' +
-          (w ? '<span class="badge badge-red">WAR</span>' : al ? '<span class="badge badge-blue">ALLY</span>' : '') +
+          (w ? '<span class="badge badge-red">' + T("badge_war_short") + '</span>' : al ? '<span class="badge badge-blue">' + T("badge_ally_short") + '</span>' : '') +
           '<span class="' + (r >= 20 ? 'pos' : r <= -20 ? 'neg' : 'muted') + '" style="font-size:11px;width:30px;text-align:right">' + (r >= 0 ? '+' : '') + r + '</span>' +
           '</div>';
       });
@@ -6674,7 +7177,7 @@ window.DYNAMIC_EVENTS = [
         var active = designerDraft.id === tpl.id;
         return '<div class="nation-row ' + (active ? 'selected' : '') + ' des-load-tpl" data-tid="' + tpl.id + '">' +
           '<span style="font-size:15px">' + tpl.icon + '</span>' +
-          '<span class="n-name">' + esc(tpl.name) + ' <span class="muted" style="font-weight:400">(' + esc(window.I18N.unitBranchName(tpl.branch)) + ')</span></span>' +
+          '<span class="n-name">' + esc(window.I18N.templateName(tpl)) + ' <span class="muted" style="font-weight:400">(' + esc(window.I18N.unitBranchName(tpl.branch)) + ')</span></span>' +
           '<span class="n-meta">' + ts.atk + '/' + ts.def + ' &bull; ' + ts.cost + 'g</span>' +
           '</div>';
       }).join("") +
@@ -6682,7 +7185,7 @@ window.DYNAMIC_EVENTS = [
 
     // Workshop Editor
     html += '<div class="card" style="border-color:var(--border-gold)">' +
-      '<div class="card-title"><span>' + (designerDraft.id ? T("editing_tpl") : T("create_custom")) + '</span><span class="badge badge-gold">' + branch.domain.toUpperCase() + '</span></div>' +
+      '<div class="card-title"><span>' + (designerDraft.id ? T("editing_tpl") : T("create_custom")) + '</span><span class="badge badge-gold">' + (branch.domain === "sea" ? T("domain_sea") : T("domain_land")) + '</span></div>' +
 
       '<div style="margin-bottom:7px"><label class="muted" style="font-size:11px">' + T("unit_name_lbl") + '</label>' +
       '<input type="text" id="des-name" value="' + esc(designerDraft.name) + '" style="width:100%;margin-top:2px" /></div>' +
@@ -6701,7 +7204,7 @@ window.DYNAMIC_EVENTS = [
 
         '<div><label class="muted" style="font-size:11px">' + T("doctrine_lbl") + '</label><select id="des-doc" style="width:100%;margin-top:2px">' +
         window.UNIT_DESIGNER.DOCTRINES.map(function (d) {
-          return '<option value="' + d.id + '" ' + (designerDraft.doctrine === d.id ? 'selected' : '') + '>' + esc(d.name) + '</option>';
+          return '<option value="' + d.id + '" ' + (designerDraft.doctrine === d.id ? 'selected' : '') + '>' + esc(window.I18N.doctrineName(d.id)) + '</option>';
         }).join("") + '</select></div>' +
       '</div>' +
 
@@ -6709,7 +7212,7 @@ window.DYNAMIC_EVENTS = [
       wList.map(function (w) {
         var locked = w.req && !n.techs[w.req];
         return '<option value="' + w.id + '" ' + (designerDraft.weapon === w.id ? 'selected' : '') + (locked ? ' disabled' : '') + '>' +
-          esc(w.name) + (locked ? ' [' + T("requires") + ' ' + window.RULES.TECH_BY_ID[w.req].name + ']' : '') + '</option>';
+          esc(window.I18N.weaponName(branch.id, w.id)) + (locked ? ' [' + T("requires") + ' ' + window.I18N.techName(w.req) + ']' : '') + '</option>';
       }).join("") + '</select></div>' +
 
       '<div class="grid-2" style="margin-bottom:8px">' +
@@ -6719,7 +7222,7 @@ window.DYNAMIC_EVENTS = [
             attsValid.map(function (a) {
               var locked = a.req && !n.techs[a.req];
               return '<option value="' + a.id + '" ' + (curAtt === a.id ? 'selected' : '') + (locked ? ' disabled' : '') + '>' +
-                esc(a.name) + (locked ? ' [Locked]' : '') + '</option>';
+                esc(window.I18N.attachmentName(a.id)) + (locked ? ' ' + T("locked_tag") : '') + '</option>';
             }).join("") + '</select></div>';
         }).join("") +
       '</div>' +
@@ -6811,7 +7314,7 @@ window.DYNAMIC_EVENTS = [
     html += '<div class="card"><div class="card-title"><span>' + T("world_chronicle") + '</span></div>' +
       '<div style="display:flex;flex-direction:column;gap:5px;max-height:380px;overflow-y:auto">' +
       state.chronicle.slice(0, 50).map(function (c) {
-        return '<div class="chron-item ' + esc(c.type) + '"><div class="chron-date">' + esc(c.season + " " + c.year) + '</div><div>' + esc(c.text) + '</div></div>';
+        return '<div class="chron-item ' + esc(c.type) + '"><div class="chron-date">' + esc(window.I18N.seasonFromEn(c.season) + " " + c.year) + '</div><div>' + esc(c.text) + '</div></div>';
       }).join("") + '</div></div>';
 
     el.innerHTML = html;
@@ -6870,7 +7373,7 @@ window.DYNAMIC_EVENTS = [
 
     document.getElementById("btn-begin-campaign").addEventListener("click", function () {
       if (!selectedTags.length) {
-        window.AppUI.toast("Select at least one country to control!", "err");
+        window.AppUI.toast(window.I18N.t("toast_select_one_country"), "err");
         return;
       }
       var opts = {
@@ -6882,6 +7385,20 @@ window.DYNAMIC_EVENTS = [
 
     document.getElementById("btn-open-load-start").addEventListener("click", function () {
       window.AppUI.openSaveLoadModal(false, onLoadState);
+    });
+
+    // Mobile Start Screen Tab Switcher
+    var startScreenEl = document.getElementById("start-screen");
+    startScreenEl.setAttribute("data-mview", "start");
+    document.querySelectorAll(".mstart-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var view = btn.getAttribute("data-mview");
+        startScreenEl.setAttribute("data-mview", view);
+        document.querySelectorAll(".mstart-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-mview") === view);
+        });
+        if (view === "map" && mapRenderer) setTimeout(function () { mapRenderer.resize(); }, 20);
+      });
     });
 
     window.addEventListener("resize", function () {
@@ -7102,7 +7619,7 @@ window.DYNAMIC_EVENTS = [
           selectedProv = u.provId;
           renderer.selectedProv = u.provId;
           switchTab("province");
-          toast(u.name + " (" + state.nations[u.owner].name + ")", "info");
+          toast(u.name + " (" + N(state.nations[u.owner]) + ")", "info");
         }
       },
       onProvinceClick: function (pid) {
@@ -7143,7 +7660,7 @@ window.DYNAMIC_EVENTS = [
         if (!state) return;
         var targetPid = renderer.foundCityProv;
         if (hitProv !== targetPid) {
-          toast("Click inside " + state.provinces[targetPid].name + " to place the new city!", "err");
+          toast(T("click_inside_prov", { prov: state.provinces[targetPid].name }), "err");
           return;
         }
         var r = window.Economy.foundCity(state, state.activeTag, targetPid, pendingCityName, mx, my);
@@ -7275,7 +7792,7 @@ window.DYNAMIC_EVENTS = [
   function startNewCampaign(tags, opts) {
     state = window.GameState.create(tags, opts);
     enterGameScreen();
-    toast("Campaign begun as " + tags.map(function (t) { return state.nations[t].name; }).join(", ") + "!", "ok");
+    toast(T("toast_campaign_begun", { names: tags.map(function (t) { return N(state.nations[t]); }).join(", ") }), "ok");
   }
 
   function loadCampaignState(loadedState) {
@@ -7283,13 +7800,17 @@ window.DYNAMIC_EVENTS = [
     state = loadedState;
     closeModal();
     enterGameScreen();
-    toast("Loaded campaign (" + window.RULES.SEASONS[state.season] + " " + state.year + ").", "ok");
+    toast(T("toast_loaded_campaign", { date: window.I18N.season(state.season) + " " + state.year }), "ok");
   }
 
   function enterGameScreen() {
     document.getElementById("start-screen").classList.remove("active");
     document.getElementById("game-screen").classList.add("active");
     selectedUnitId = null;
+    if (window.innerWidth <= 820) {
+      document.getElementById("side-drawer").classList.add("collapsed");
+      document.getElementById("btn-toggle-drawer").textContent = "▶";
+    }
     renderer.setState(state);
     renderer.resize();
     var cap = state.provinces.find(function (p) { return p.owner === state.activeTag && p.isCapital; });
@@ -7319,10 +7840,10 @@ window.DYNAMIC_EVENTS = [
     selectUnit(null);
     var res = window.TurnEngine.nextHumanOrResolve(state);
     if (!res.resolved) {
-      toast("Now commanding " + state.nations[res.switchedTo].name + "!", "ok");
+      toast(T("toast_now_commanding", { name: N(state.nations[res.switchedTo]) }), "ok");
       switchActiveNation(res.switchedTo);
     } else {
-      toast(window.RULES.SEASONS[state.season] + " " + state.year + " — Turn resolved!", "ok");
+      toast(T("toast_turn_resolved", { date: window.I18N.season(state.season) + " " + state.year }), "ok");
       if (state.recentBattles.length) {
         toast(state.recentBattles[0].text, "info");
       }
@@ -7363,6 +7884,10 @@ window.DYNAMIC_EVENTS = [
     renderer.selectedUnitId = uid;
     renderer.reachableProvs = window.Military.getReachableProvinces(state, u);
     if (focusMap) {
+      if (window.innerWidth <= 820) {
+        document.getElementById("side-drawer").classList.add("collapsed");
+        document.getElementById("btn-toggle-drawer").textContent = "▶";
+      }
       var pg = window.MAP_GEOM.provs[u.provId];
       renderer.focusOn(pg.x, pg.y, Math.max(1.5, renderer.zoom));
     }
@@ -7413,7 +7938,7 @@ window.DYNAMIC_EVENTS = [
     });
 
     // 2. Macro Resource Strip
-    var curTech = n.currentTech ? window.RULES.TECH_BY_ID[n.currentTech].name : T("idle");
+    var curTech = n.currentTech ? window.I18N.techName(n.currentTech) : T("idle");
     document.getElementById("hud-resources").innerHTML =
       '<div class="res-pill" data-jump="economy" title="' + T("treasury_net") + '"><span>💰</span><span class="r-val">' + Math.round(n.treasury).toLocaleString() + 'g</span><span class="r-delta ' + (s.net >= 0 ? 'pos' : 'neg') + '">(' + (s.net >= 0 ? '+' : '') + s.net.toFixed(1) + ')</span></div>' +
       '<div class="res-pill" data-jump="military" title="' + T("manpower_res") + '"><span>🪖</span><span class="r-val">' + Math.round(n.manpower / 1000) + 'k</span><span class="r-delta muted">/' + Math.round(n.manpowerCap / 1000) + 'k</span></div>' +
@@ -7477,10 +8002,14 @@ window.DYNAMIC_EVENTS = [
       closeModal();
       renderer.foundCityProv = provId;
       var fb = document.getElementById("found-city-banner");
-      fb.innerHTML = '<span>📍 Placing <strong>' + esc(pendingCityName) + '</strong> — click anywhere inside <strong>' + esc(p.name) + '</strong> on the map</span>' +
-        '<button class="btn btn-xs" id="fc-cancel">Cancel (Esc)</button>';
+      fb.innerHTML = '<span>' + T("placing_city_banner", { city: esc(pendingCityName), prov: esc(p.name) }) + '</span>' +
+        '<button class="btn btn-xs" id="fc-cancel">' + T("cancel_esc") + '</button>';
       fb.classList.remove("hidden");
       document.getElementById("fc-cancel").addEventListener("click", cancelFoundCityPlacement);
+      if (window.innerWidth <= 820) {
+        document.getElementById("side-drawer").classList.add("collapsed");
+        document.getElementById("btn-toggle-drawer").textContent = "▶";
+      }
       focusProvince(provId);
     });
   }
@@ -7516,7 +8045,7 @@ window.DYNAMIC_EVENTS = [
       var cur = (ct.buildings && ct.buildings[bid]) || 0;
       html += '<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
         '<div><strong>' + bd.icon + ' ' + esc(window.I18N.buildingName(bid)) + '</strong> <span class="badge">Lv.' + cur + '/' + bd.max + '</span>' +
-        '<div class="muted" style="font-size:11.5px">' + esc(bd.desc) + ' &bull; ' + bd.time + 't, upkeep ' + bd.upkeep + 'g</div>' +
+        '<div class="muted" style="font-size:11.5px">' + esc(window.I18N.buildingDesc(bid)) + ' &bull; ' + T("turns_upkeep", { t: bd.time, u: bd.upkeep }) + '</div>' +
         (!chk.ok ? '<div class="neg" style="font-size:11px">' + esc(chk.msg) + '</div>' : '') +
         '</div>' +
         '<button class="btn btn-gold btn-xs m-build-btn" data-bid="' + bid + '" ' + (chk.ok ? '' : 'disabled') + '>' + T("build_btn", { cost: chk.cost || bd.cost }) + '</button>' +
@@ -7554,28 +8083,28 @@ window.DYNAMIC_EVENTS = [
       var pidList = Object.keys(selectedPids).filter(function (k) { return selectedPids[k]; }).map(function (k) { return parseInt(k, 10); });
       var ev = window.Diplomacy.evaluatePeaceDemand(state, war, tag, pidList, wantRep, wantVas);
 
-      var html = '<div class="modal-title"><span>🕊️ Peace Conference: ' + esc(war.name) + '</span><button class="btn btn-xs" id="m-close">✕</button></div>' +
+      var html = '<div class="modal-title"><span>' + T("peace_conf", { name: esc(war.name) }) + '</span><button class="btn btn-xs" id="m-close">✕</button></div>' +
         '<div class="grid-3" style="margin-bottom:10px">' +
-          '<div class="stat-mini"><label>Warscore</label><strong class="' + (ev.score >= 0 ? 'pos' : 'neg') + '">' + (ev.score >= 0 ? '+' : '') + ev.score + '%</strong></div>' +
-          '<div class="stat-mini"><label>Demand Cost</label><strong class="warn">' + ev.cost + '</strong></div>' +
-          '<div class="stat-mini"><label>Enemy Response</label><strong class="' + (ev.accepted ? 'pos' : 'neg') + '">' + (ev.accepted ? 'WILL ACCEPT' : 'WILL REJECT') + '</strong></div>' +
+          '<div class="stat-mini"><label>' + T("warscore") + '</label><strong class="' + (ev.score >= 0 ? 'pos' : 'neg') + '">' + (ev.score >= 0 ? '+' : '') + ev.score + '%</strong></div>' +
+          '<div class="stat-mini"><label>' + T("demand_cost") + '</label><strong class="warn">' + ev.cost + '</strong></div>' +
+          '<div class="stat-mini"><label>' + T("enemy_resp") + '</label><strong class="' + (ev.accepted ? 'pos' : 'neg') + '">' + (ev.accepted ? T("will_accept") : T("will_reject")) + '</strong></div>' +
         '</div>' +
-        '<div style="margin-bottom:8px;display:flex;gap:14px">' +
-          '<label><input type="checkbox" id="p-rep" ' + (wantRep ? 'checked' : '') + ' /> War Reparations (12 pts)</label>' +
-          '<label><input type="checkbox" id="p-vas" ' + (wantVas ? 'checked' : '') + ' /> Subjugate as Vassal (55 pts)</label>' +
+        '<div style="margin-bottom:8px;display:flex;gap:14px;flex-wrap:wrap">' +
+          '<label><input type="checkbox" id="p-rep" ' + (wantRep ? 'checked' : '') + ' /> ' + T("war_reps") + '</label>' +
+          '<label><input type="checkbox" id="p-vas" ' + (wantVas ? 'checked' : '') + ' /> ' + T("subjugate_vassal") + '</label>' +
         '</div>' +
-        '<div style="font-size:11.5px;color:var(--gold);margin-bottom:4px">Select Enemy Provinces to Annex (occupied provinces cost half!):</div>' +
+        '<div style="font-size:11.5px;color:var(--gold);margin-bottom:4px">' + T("select_provs_annex") + '</div>' +
         '<div style="max-height:240px;overflow-y:auto;border:1px solid var(--border);border-radius:4px;padding:6px;margin-bottom:12px">' +
         enemyProvs.slice(0, 40).map(function (p) {
           var occ = p.occupiedBy === tag;
           return '<label style="display:flex;justify-content:space-between;padding:3px 4px;cursor:pointer">' +
-            '<span><input type="checkbox" class="p-prov-chk" data-pid="' + p.id + '" ' + (selectedPids[p.id] ? 'checked' : '') + ' /> ' + esc(p.name) + ' (' + esc(state.nations[p.owner].adj) + ')</span>' +
-            (occ ? '<span class="badge badge-green">Occupied</span>' : '<span class="muted">Unoccupied</span>') +
+            '<span><input type="checkbox" class="p-prov-chk" data-pid="' + p.id + '" ' + (selectedPids[p.id] ? 'checked' : '') + ' /> ' + esc(p.name) + ' (' + esc(N(state.nations[p.owner])) + ')</span>' +
+            (occ ? '<span class="badge badge-green">' + T("occupied") + '</span>' : '<span class="muted">' + T("unoccupied") + '</span>') +
             '</label>';
         }).join("") + '</div>' +
         '<div class="btn-row">' +
-          '<button class="btn btn-gold" id="p-send" style="flex:1" ' + (ev.accepted ? '' : 'disabled') + '>Sign Peace Treaty</button>' +
-          '<button class="btn btn-secondary" id="p-white">Offer White Peace</button>' +
+          '<button class="btn btn-gold" id="p-send" style="flex:1" ' + (ev.accepted ? '' : 'disabled') + '>' + T("sign_peace") + '</button>' +
+          '<button class="btn btn-secondary" id="p-white">' + T("white_peace") + '</button>' +
         '</div>';
 
       openModal(html);
@@ -7611,7 +8140,7 @@ window.DYNAMIC_EVENTS = [
     var html =
       '<div class="event-seal">⚜</div>' +
       '<div class="modal-title" style="justify-content:center;text-align:center">' + esc(ev.title) + '</div>' +
-      '<div style="text-align:center;margin-bottom:10px"><span class="badge badge-gold">Dispatch for ' + esc(nat.name) + ' &bull; ' + window.RULES.SEASONS[state.season] + ' ' + state.year + '</span></div>' +
+      '<div style="text-align:center;margin-bottom:10px"><span class="badge badge-gold">' + T("dispatch_for", { name: esc(N(nat)) }) + ' &bull; ' + window.I18N.season(state.season) + ' ' + state.year + '</span></div>' +
       '<div class="event-text">' + esc(ev.text) + '</div>' +
       ev.choices.map(function (ch, ci) {
         return '<button class="choice-btn ev-choice" data-ci="' + ci + '">▸ ' + esc(ch.label) + '</button>';
@@ -7638,7 +8167,7 @@ window.DYNAMIC_EVENTS = [
       var list = Object.keys(state.nations).map(function (t) { return state.nations[t]; })
         .filter(function (n) {
           if (n.stats.provCount <= 0) return false;
-          if (search && n.name.toLowerCase().indexOf(search.toLowerCase()) < 0) return false;
+          if (search && n.name.toLowerCase().indexOf(search.toLowerCase()) < 0 && N(n).toLowerCase().indexOf(search.toLowerCase()) < 0) return false;
           return true;
         })
         .sort(function (a, b) { return a.stats.rank - b.stats.rank; });
@@ -7664,7 +8193,7 @@ window.DYNAMIC_EVENTS = [
           var t = row.getAttribute("data-tag");
           var idx = state.humanTags.indexOf(t);
           if (idx >= 0) {
-            if (state.humanTags.length <= 1) { toast("You must control at least 1 nation.", "err"); return; }
+            if (state.humanTags.length <= 1) { toast(T("toast_min_one_nation"), "err"); return; }
             state.humanTags.splice(idx, 1);
             if (state.activeTag === t) state.activeTag = state.humanTags[0];
           } else {
@@ -7692,7 +8221,7 @@ window.DYNAMIC_EVENTS = [
       else {
         saves.forEach(function (m) {
           html += '<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
-            '<div><strong>' + esc(m.slot) + '</strong><div class="muted" style="font-size:11px">' + esc(m.season + ' ' + m.year) + ' &bull; ' + esc((m.humanTags || []).join(", ")) + ' &bull; ' + esc(m.savedAt) + '</div></div>' +
+            '<div><strong>' + esc(m.slot) + '</strong><div class="muted" style="font-size:11px">' + esc(window.I18N.seasonFromEn(m.season) + ' ' + m.year) + ' &bull; ' + esc((m.humanTags || []).join(", ")) + ' &bull; ' + esc(m.savedAt) + '</div></div>' +
             '<div class="btn-row" style="margin:0">' +
               '<button class="btn btn-emerald btn-xs sl-load" data-slot="' + esc(m.slot) + '">' + T("load_btn") + '</button>' +
               '<button class="btn btn-danger btn-xs sl-del" data-slot="' + esc(m.slot) + '">✕</button>' +
@@ -7706,7 +8235,7 @@ window.DYNAMIC_EVENTS = [
       if (bSave) bSave.addEventListener("click", function () {
         var nm = (document.getElementById("sl-name").value || "Autosave").trim();
         window.GameState.saveToSlot(state, nm);
-        toast("Saved campaign: " + nm, "ok");
+        toast(T("toast_saved_campaign", { name: nm }), "ok");
         renderSL();
       });
       document.querySelectorAll(".sl-load").forEach(function (b) {
