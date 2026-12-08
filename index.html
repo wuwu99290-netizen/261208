@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aetas Imperii: 1836 — Victorian Grand Strategy</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ======================== START SCREEN ======================== -->
+  <div id="start-screen" class="screen active">
+    <div id="start-map-wrap">
+      <canvas id="start-map-canvas"></canvas>
+      <div id="start-tooltip" class="map-tooltip hidden"></div>
+    </div>
+
+    <div class="start-banner">
+      <div class="crest-ornament">⚜</div>
+      <div>
+        <h1>AETAS IMPERII</h1>
+        <div class="subtitle" data-i18n="subtitle">VICTORIAN GRAND STRATEGY &bull; 1 JANUARY 1836 – 1914</div>
+      </div>
+    </div>
+
+    <aside class="start-panel start-left">
+      <div class="panel-header">
+        <h2 data-i18n="select_nations">Select Nations to Control</h2>
+        <span class="badge" data-i18n="multi_nation_badge">Multi-Nation Supported</span>
+      </div>
+      <div class="preset-row">
+        <button class="btn btn-xs" data-preset="GBR" data-i18n="preset_uk">UK</button>
+        <button class="btn btn-xs" data-preset="EUROPE" data-i18n="preset_europe">Concert of Europe</button>
+        <button class="btn btn-xs" data-preset="ASIA" data-i18n="preset_asia">East Asia</button>
+        <button class="btn btn-xs" data-preset="AMERICAS" data-i18n="preset_americas">Americas</button>
+        <button class="btn btn-xs" data-preset="CLEAR" data-i18n="preset_clear">Clear</button>
+      </div>
+      <div class="search-row">
+        <input type="text" id="start-nation-search" data-i18n-placeholder="search_country" placeholder="Search country or click map..." />
+        <select id="start-tier-filter">
+          <option value="all" data-i18n="tier_all">All Nations</option>
+          <option value="great" data-i18n="tier_great">Great Powers</option>
+          <option value="secondary" data-i18n="tier_secondary">Secondary Powers</option>
+          <option value="minor" data-i18n="tier_minor">Minor States</option>
+          <option value="native" data-i18n="tier_native">Unrecognized / Native</option>
+        </select>
+      </div>
+      <div id="start-nation-list" class="scroll-list"></div>
+    </aside>
+
+    <aside class="start-panel start-right">
+      <div class="panel-header">
+        <h2 data-i18n="campaign_roster">Campaign Roster</h2>
+        <span id="start-selected-count" class="badge badge-gold">1 Selected</span>
+      </div>
+      <div id="start-selected-chips" class="chips-wrap"></div>
+
+      <div id="start-nation-preview" class="preview-card"></div>
+
+      <div class="settings-box">
+        <div class="setting-row">
+          <label>🌐 <span data-i18n="language_label">Language</span></label>
+          <select id="start-lang-select" class="lang-select"></select>
+        </div>
+        <div class="setting-row">
+          <label data-i18n="ai_agg">AI Aggressiveness</label>
+          <select id="opt-ai-agg">
+            <option value="low" data-i18n="agg_low">Low (Peaceful)</option>
+            <option value="normal" selected data-i18n="agg_normal">Historical</option>
+            <option value="high" data-i18n="agg_high">High (Aggressive)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label><input type="checkbox" id="opt-hist-events" checked /> <span data-i18n="hist_events_opt">Historical Victorian Events (1836–1914)</span></label>
+        </div>
+      </div>
+
+      <div class="start-actions">
+        <button id="btn-begin-campaign" class="btn btn-gold btn-lg" data-i18n="begin_campaign">Begin Campaign (1836)</button>
+        <button id="btn-open-load-start" class="btn btn-secondary" data-i18n="load_saved">Load Saved Game</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ======================== GAME SCREEN ======================== -->
+  <div id="game-screen" class="screen">
+    <!-- Top Imperial HUD -->
+    <header id="top-hud">
+      <div class="hud-left">
+        <div id="nation-switcher" class="nation-switcher"></div>
+        <button id="btn-manage-nations" class="btn btn-icon" title="Add / Switch Controlled Nations">⚙️</button>
+      </div>
+
+      <div id="hud-resources" class="hud-resources"></div>
+
+      <div class="hud-right">
+        <div class="date-box">
+          <div id="hud-date" class="date-main">Winter 1836</div>
+          <div id="hud-turn-sub" class="date-sub">Turn 1</div>
+        </div>
+        <button id="btn-end-turn" class="btn btn-gold">End Turn ▶</button>
+        <select id="hud-lang-select" class="lang-select hud-lang" title="Change Language"></select>
+        <button id="btn-save-load" class="btn btn-secondary btn-sm" title="Save / Load Campaign">💾</button>
+        <button id="btn-back-menu" class="btn btn-secondary btn-sm" title="Return to Title Screen">🏠</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div id="game-body">
+      <!-- Left Vertical Navigation Rail -->
+      <nav id="nav-rail">
+        <button class="nav-btn active" data-tab="province"><span>🗺️</span><small data-i18n="nav_province">Province</small></button>
+        <button class="nav-btn" data-tab="economy"><span>💰</span><small data-i18n="nav_economy">Economy</small></button>
+        <button class="nav-btn" data-tab="domestic"><span>📜</span><small data-i18n="nav_domestic">Domestic</small></button>
+        <button class="nav-btn" data-tab="tech"><span>🔬</span><small data-i18n="nav_tech">Tech</small></button>
+        <button class="nav-btn" data-tab="diplomacy"><span>🕊️</span><small data-i18n="nav_diplomacy">Diplo</small></button>
+        <button class="nav-btn" data-tab="military"><span>⚔️</span><small data-i18n="nav_military">Military</small></button>
+        <button class="nav-btn" data-tab="designer"><span>🛠️</span><small data-i18n="nav_designer">Designer</small></button>
+        <button class="nav-btn" data-tab="chronicle"><span>📰</span><small data-i18n="nav_chronicle">Ledger</small></button>
+      </nav>
+
+      <!-- Left Drawer Panel -->
+      <aside id="side-drawer">
+        <div class="drawer-header">
+          <h3 id="drawer-title">Province Inspector</h3>
+          <button id="btn-toggle-drawer" class="btn btn-icon btn-xs" title="Collapse / Expand Drawer">◀</button>
+        </div>
+        <div id="drawer-content" class="drawer-content"></div>
+      </aside>
+
+      <!-- Interactive World Map Viewport -->
+      <main id="map-viewport">
+        <canvas id="game-map-canvas"></canvas>
+        <div id="game-tooltip" class="map-tooltip hidden"></div>
+
+        <!-- Active Unit Command Banner (when army/fleet selected) -->
+        <div id="unit-banner" class="unit-banner hidden"></div>
+
+        <!-- Found City Placement Banner -->
+        <div id="found-city-banner" class="unit-banner hidden"></div>
+
+        <!-- Map Controls & Modes -->
+        <div class="map-controls-bar">
+          <div class="map-modes">
+            <button class="mode-btn active" data-mode="political" data-i18n="mode_political">Political</button>
+            <button class="mode-btn" data-mode="diplomacy" data-i18n="mode_diplomacy">Diplomacy</button>
+            <button class="mode-btn" data-mode="economy" data-i18n="mode_economy">Wealth</button>
+            <button class="mode-btn" data-mode="population" data-i18n="mode_population">Population</button>
+            <button class="mode-btn" data-mode="unrest" data-i18n="mode_unrest">Unrest</button>
+            <button class="mode-btn" data-mode="terrain" data-i18n="mode_terrain">Terrain</button>
+          </div>
+          <div class="zoom-controls">
+            <button id="btn-zoom-in" class="btn btn-xs" title="Zoom In">+</button>
+            <button id="btn-zoom-out" class="btn btn-xs" title="Zoom Out">−</button>
+            <button id="btn-focus-cap" class="btn btn-xs" data-i18n="btn_capital">★ Capital</button>
+            <button id="btn-fit-world" class="btn btn-xs" data-i18n="btn_world">🌍 World</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL OVERLAY ======================== -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div id="modal-box" class="modal-box"></div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <!-- Data Scripts -->
+  <script src="js/data/geo.js"></script>
+  <script src="js/data/nations.js"></script>
+  <script src="js/data/rules.js"></script>
+  <script src="js/data/provinces.js"></script>
+  <script src="js/data/map_geom.js"></script>
+  <script src="js/data/units.js"></script>
+  <script src="js/data/events.js"></script>
+  <script src="js/data/i18n.js"></script>
+
+  <!-- Engine Scripts -->
+  <script src="js/engine/state.js"></script>
+  <script src="js/engine/economy.js"></script>
+  <script src="js/engine/diplomacy.js"></script>
+  <script src="js/engine/military.js"></script>
+  <script src="js/engine/turn.js"></script>
+
+  <!-- Renderer & UI Scripts -->
+  <script src="js/map/renderer.js"></script>
+  <script src="js/ui/panels.js"></script>
+  <script src="js/ui/start_screen.js"></script>
+  <script src="js/ui/app.js"></script>
+</body>
+</html>
